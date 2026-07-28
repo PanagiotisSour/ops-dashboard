@@ -836,6 +836,30 @@
   }
   .kpi-band .kpi-v3-row { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 0; }
   .kpi-band .kpi-v3 { background: var(--panel); }
+
+  /* CSAT-by-bill-size tile */
+  .csat-band-panel { margin-bottom: 14px; }
+  .csat-band-table {
+    display: grid;
+    grid-template-columns: 150px 1fr 60px 70px 70px 60px;
+    row-gap: 6px; column-gap: 14px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .csat-band-head {
+    font-size: 10px; color: var(--muted); font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding-bottom: 4px; border-bottom: 1px solid var(--line-soft);
+  }
+  .csat-band-head.num, .csat-band-cell.num { text-align: right; }
+  .csat-band-label { color: var(--ink); font-weight: 500; }
+  .csat-band-label .sub { color: var(--muted); font-weight: 400; margin-left: 4px; font-size: 11px; }
+  .csat-band-bar { position: relative; height: 10px; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
+  .csat-band-bar-fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ink); }
+  .csat-band-bar-fill.dim { background: var(--muted-2); }
+  .csat-band-cell.detr { color: var(--alert); font-weight: 600; }
+  .csat-band-cell.prom { color: var(--good); font-weight: 600; }
+  .csat-band-cell.n    { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1104,6 +1128,50 @@
     </div>  <!-- /FI-time kpi-band -->
 
   </div>  <!-- /kpi-band-group -->
+
+  <!-- CSAT by bill size — dose-response tile, drills into the FI-time Avg CSAT KPI above -->
+  <div class="panel csat-band-panel">
+    <div class="panel-header">
+      <div class="panel-title">CSAT by bill size<span class="info" data-tip="Mean CSAT (1–5), Detractor % (CSAT 1–3) and Promoter % (CSAT 4–5) by damage-bill band on 2025 surveyed subs (n=3,318, response rate 22.4%). Bar length encodes mean CSAT on the 1–5 scale. Bands match the H5 next-cycle-churn table so the two are directly comparable. Source: sql/18."></span></div>
+      <div class="panel-caption">2025 · surveyed n=3,318</div>
+    </div>
+    <div class="csat-band-table">
+      <div class="csat-band-head">Bill band</div>
+      <div class="csat-band-head">Mean CSAT (1–5)</div>
+      <div class="csat-band-head num">CSAT</div>
+      <div class="csat-band-head num">Detractors</div>
+      <div class="csat-band-head num">Promoters</div>
+      <div class="csat-band-head num">n</div>
+
+      <div class="csat-band-label">Not billed <span class="sub">€0</span></div>
+      <div class="csat-band-bar"><div class="csat-band-bar-fill" style="width:85.0%;"></div></div>
+      <div class="csat-band-cell num">4.40</div>
+      <div class="csat-band-cell detr num">14%</div>
+      <div class="csat-band-cell prom num">86%</div>
+      <div class="csat-band-cell n num">1,285</div>
+
+      <div class="csat-band-label">Small <span class="sub">€1–500</span></div>
+      <div class="csat-band-bar"><div class="csat-band-bar-fill" style="width:51.0%;"></div></div>
+      <div class="csat-band-cell num">3.04</div>
+      <div class="csat-band-cell detr num">54%</div>
+      <div class="csat-band-cell prom num">46%</div>
+      <div class="csat-band-cell n num">861</div>
+
+      <div class="csat-band-label">Medium <span class="sub">€501–2,000</span></div>
+      <div class="csat-band-bar"><div class="csat-band-bar-fill" style="width:23.3%;"></div></div>
+      <div class="csat-band-cell num">1.93</div>
+      <div class="csat-band-cell detr num">85%</div>
+      <div class="csat-band-cell prom num">15%</div>
+      <div class="csat-band-cell n num">963</div>
+
+      <div class="csat-band-label">Tail <span class="sub">&gt;€2,000</span></div>
+      <div class="csat-band-bar"><div class="csat-band-bar-fill" style="width:9.5%;"></div></div>
+      <div class="csat-band-cell num">1.38</div>
+      <div class="csat-band-cell detr num">95%</div>
+      <div class="csat-band-cell prom num">5%</div>
+      <div class="csat-band-cell n num">209</div>
+    </div>
+  </div>
 
   <!-- Old KPI + strip block deleted — replaced by the v3 KPI row above -->
   <div style="display:none;">
