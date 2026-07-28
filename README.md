@@ -13,4 +13,4 @@ Static single-file HTML, no framework. All KPI values derived from real
 source data; targets and pilot-outcome cells are honestly labelled as
 `pilot-measured` or `not launched`.
 
-**Live:** [dashboard →](https://panagiotis-sourilas.github.io/ops-dashboard/)
+**Live:** [dashboard →](https://panagiotissourilas.github.io/ops-dashboard/)
