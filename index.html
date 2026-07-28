@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>FINN Case · Damage &amp; FI Ops Dashboard (Mockup)</title>
+<title>Ops Dashboard · Damage &amp; FI (Mockup)</title>
 <style>
   :root {
     --ink:        #111;
@@ -69,6 +69,69 @@
   .page-title { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -0.005em; }
   .header-meta { font-size: 11px; color: var(--muted); text-align: right; line-height: 1.4; }
   .header-meta strong { color: var(--ink); font-weight: 600; }
+
+  /* EXEC SUMMARY — "last 7 days in a nutshell" strip at the top of Tab 1 */
+  .exec-summary {
+    background: var(--panel); border: 1px solid var(--line);
+    border-left: 3px solid var(--ink);
+    padding: 12px 16px 14px; margin-bottom: 16px;
+  }
+  .exec-summary-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .exec-summary-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink);
+  }
+  .exec-summary-date {
+    font-size: 10px; color: var(--muted-2); font-style: italic;
+  }
+  .exec-summary-list {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .exec-summary-list li {
+    font-size: 12px; color: var(--ink-soft); line-height: 1.45;
+    padding-left: 18px; position: relative;
+  }
+  .exec-summary-list li strong { color: var(--ink); font-weight: 600; }
+  .exec-summary-list li a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted-2); }
+  .exec-dot {
+    position: absolute; left: 2px; top: 6px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted-2);
+  }
+  .exec-dot.good { background: var(--good); }
+  .exec-dot.warn { background: var(--warn); }
+  .exec-dot.alert { background: var(--alert); }
+  .exec-dot.flat { background: var(--muted-2); }
+
+  /* GLOSSARY — plain-language definitions of every term used above */
+  .glossary {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 14px 16px 16px; margin-bottom: 14px;
+  }
+  .glossary + .glossary { margin-top: 0; }
+  .glossary-head {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink); margin-bottom: 10px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .glossary-hint {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.03em;
+    text-transform: none; color: var(--muted-2); font-style: italic;
+  }
+  .glossary-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 20px;
+  }
+  .glossary-item { line-height: 1.45; }
+  .glossary-term {
+    font-size: 11.5px; font-weight: 600; color: var(--ink); margin-bottom: 2px;
+  }
+  .glossary-def {
+    font-size: 11px; color: var(--muted); line-height: 1.5;
+  }
 
   /* HOVER TOOLTIP */
   .info {
@@ -170,6 +233,39 @@
   .panel-caption.illus { color: var(--illus); }
 
   .mid-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr 0.9fr; gap: 10px; margin-bottom: 14px; }
+  .mid-row-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; align-items: stretch; }
+  .mid-row-charts .panel { display: flex; flex-direction: column; }
+  .csat-legend {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 10.5px; color: var(--muted); font-weight: 500;
+    margin: 6px 0 4px; padding: 0 4px;
+  }
+  .csat-legend-label { letter-spacing: 0.06em; text-transform: uppercase; font-size: 9.5px; }
+  .csat-legend-swatch {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; color: var(--ink);
+  }
+  .csat-legend-swatch .box {
+    display: inline-block; width: 10px; height: 10px; border: 1px solid #d0cbc2;
+  }
+
+  /* View toggle (Category / Type) */
+  .view-toggle {
+    display: inline-flex; border: 1px solid var(--line); background: var(--bg);
+    padding: 2px; gap: 2px;
+  }
+  .view-toggle button {
+    background: transparent; border: none; color: var(--muted);
+    font-family: var(--sans); font-size: 10.5px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 10px; cursor: pointer;
+  }
+  .view-toggle button.active {
+    background: var(--ink); color: var(--nav-ink);
+  }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+  .mid-row-details { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin-bottom: 14px; }
 
   /* HBARS */
   .hbars { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
@@ -655,6 +751,91 @@
     position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--alert);
   }
   .band-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+
+  /* Split-band section headers for two-timeline dashboard */
+  .band-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 6px 0 4px; margin-top: 10px; margin-bottom: 4px;
+    border-top: 2px solid var(--ink);
+  }
+  .band-header:first-of-type { margin-top: 0; }
+  .band-title {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink); font-weight: 700;
+  }
+  .band-title .band-date { color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .band-pill {
+    display: inline-block; padding: 2px 8px; font-size: 9.5px;
+    letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
+    border: 1px solid var(--muted); color: var(--muted);
+    background: var(--line-soft);
+  }
+  .band-pill.fi { border-color: var(--ink-soft); color: var(--ink-soft); }
+  .band-caption {
+    font-size: 11px; color: var(--muted); font-weight: 500;
+    padding: 2px 0 10px; line-height: 1.4;
+  }
+  .kpi-v3-row.three { grid-template-columns: repeat(3, 1fr); }
+
+  /* Six-in-a-row with visual split header */
+  .kpi-split-headers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 12px 0 6px;
+    padding-top: 8px;
+    border-top: 2px solid var(--ink);
+  }
+  .kpi-split-headers .split-side {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 2px;
+  }
+  .kpi-split-headers .split-title {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink); font-weight: 700;
+  }
+  .kpi-split-headers .split-title .split-date { color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .kpi-split-headers .split-caption {
+    grid-column: 1 / -1;
+    font-size: 10.5px; color: var(--muted); font-weight: 500;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    padding-bottom: 4px;
+  }
+  .kpi-v3-row.six { grid-template-columns: repeat(6, 1fr); position: relative; }
+  .kpi-v3-row.six .split-divider {
+    grid-column: 3 / 4;
+    border-right: 1px solid var(--line);
+    margin-right: -6px;
+    pointer-events: none;
+  }
+  /* Grouped-band container */
+  .kpi-band-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .kpi-band {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 14px 12px 12px;
+  }
+  .kpi-band-title-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 0 4px 10px; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kpi-band-title {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink); font-weight: 700;
+  }
+  .kpi-band-title .kpi-band-date { color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .kpi-band-caption {
+    font-size: 10.5px; color: var(--muted); font-weight: 500;
+    padding: 0 4px 10px; line-height: 1.4;
+  }
+  .kpi-band .kpi-v3-row { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 0; }
+  .kpi-band .kpi-v3 { background: var(--panel); }
 </style>
 </head>
 <body>
@@ -664,10 +845,10 @@
   <div class="wordmark">OPS · DASHBOARD</div>
 
   <div class="nav-section">Damage &amp; Final Invoice</div>
-  <button class="nav-item active" onclick="showPane(0)">Daily operations</button>
-  <button class="nav-item"        onclick="showPane(1)">Initiatives &amp; pilots</button>
+  <button class="nav-item active" data-pane="pane-0"           onclick="showPane('pane-0')">Daily operations</button>
+  <button class="nav-item"        data-pane="pane-1"           onclick="showPane('pane-1')">Initiatives &amp; pilots</button>
   <button class="nav-item" disabled style="opacity:0.4;cursor:default">Data health</button>
-  <button class="nav-item" disabled style="opacity:0.4;cursor:default">Definitions</button>
+  <button class="nav-item"        data-pane="pane-definitions" onclick="showPane('pane-definitions')">Definitions</button>
 
   <div class="nav-filters">
     <div class="nav-section" style="padding: 22px 0 0;">Filters</div>
@@ -710,14 +891,38 @@
 
   <div class="header-row">
     <h1 class="page-title">Daily operations</h1>
-    <div class="header-meta">7-day rolling · FI closings week ending <strong>2025-12-10</strong><br><span style="font-size:10px;color:var(--muted-2);">FIs land ~30d after return — this week's numbers cover subs returned late Oct / early Nov</span></div>
+    <div class="header-meta">7-day rolling · week ending <strong>2025-12-10</strong><br><span style="font-size:10px;color:var(--muted-2);">Two timelines: return-time (returns processed this week) + FI-time (invoices closed this week, on subs returned ~30d ago)</span></div>
   </div>
 
-  <!-- 5 KPI tiles: 7-day rolling, delta vs last week, 12-week sparkline -->
-  <div class="kpi-v3-row">
+  <!-- ==== Exec summary — auto-generated from KPI deltas each refresh ==== -->
+  <div class="exec-summary">
+    <div class="exec-summary-head">
+      <span class="exec-summary-title">Last 7 days in a nutshell</span>
+      <span class="exec-summary-date">rolling 7d · window Dec 4–10 · auto-generated from KPIs at each refresh</span>
+    </div>
+    <ul class="exec-summary-list">
+      <li><span class="exec-dot good"></span><strong>Churn holding steady:</strong> non-renewal 48.4% over the last 7 days, down 0.8pp vs the prior 7 days, roughly at the 12-week average (44.6%). No action needed.</li>
+      <li><span class="exec-dot warn"></span><strong>CSAT dipped:</strong> average 2.85/5 over the last 7 days vs 3.05 12-wk avg (−0.16 vs the prior 7 days). Watch the next 2 weeks — if the 3-week rolling stays below 2.9, escalate.</li>
+      <li><span class="exec-dot warn"></span><strong>Damage-billed share ticked up:</strong> 58.1% of FI closed in the last 7 days had a damage bill (+2.7pp vs the prior 7 days). Above 12-wk avg 56.8%. Not urgent; monitor.</li>
+      <li><span class="exec-dot flat"></span><strong>Median damage bill down:</strong> €596 (−€83 vs the prior 7 days). Below 12-wk avg €656. Consistent with fewer large-bill cases in the last 7 days.</li>
+      <li><span class="exec-dot flat"></span><strong>Pilots:</strong> no rules live yet. Rec 1 (billing rules) targeted for Q4 2026 launch — see <a href="#" onclick="showPane('pane-1');return false;">Initiatives &amp; pilots</a>.</li>
+    </ul>
+  </div>
+
+  <!-- ==== Two grouped bands: Returns (return-time) + FI closed (FI-time) ==== -->
+  <div class="kpi-band-group">
+
+    <!-- Return-time band -->
+    <div class="kpi-band">
+      <div class="kpi-band-title-row">
+        <div class="kpi-band-title">Returns this week<span class="kpi-band-date">· Dec 4–10</span></div>
+        <span class="band-pill">return-time</span>
+      </div>
+      <div class="kpi-band-caption">Subs returned this week + renewal decision (renewal observed on return date).</div>
+      <div class="kpi-v3-row">
 
     <div class="kpi-v3">
-      <div class="kpi-v3-label">FIs closed / day<span class="info" data-tip="Rolling 7-day average of final invoices closed per day. FIs land ~30 days after return, so this week's closings are on subs returned around late Oct / early Nov 2025. Delta compares latest week vs prior week (both 7-day rolling)."></span></div>
+      <div class="kpi-v3-label">Returns processed / day<span class="info" data-tip="Rolling 7-day average of subscription returns per day. Return-time metric — anchored to the return date. Delta compares latest week vs prior week (both 7-day rolling)."></span></div>
       <div class="kpi-v3-value-row">
         <span class="kpi-v3-value">57.3</span>
         <span class="kpi-v3-delta down">−2.3<span class="base"> vs last week</span></span>
@@ -725,27 +930,27 @@
       <div class="kpi-v3-spark">
         <svg viewBox="0 0 200 40" preserveAspectRatio="none">
           <g fill="#111">
-            <rect x="7.6" y="17.0" width="8.8" height="19.0"/>
-            <rect x="23.6" y="5.3" width="8.8" height="30.7"/>
-            <rect x="39.6" y="29.6" width="8.8" height="6.4"/>
-            <rect x="55.6" y="12.8" width="8.8" height="23.2"/>
-            <rect x="71.6" y="15.1" width="8.8" height="20.9"/>
-            <rect x="87.6" y="15.1" width="8.8" height="20.9"/>
-            <rect x="103.6" y="9.5" width="8.8" height="26.5"/>
-            <rect x="119.6" y="15.9" width="8.8" height="20.1"/>
-            <rect x="135.6" y="19.6" width="8.8" height="16.4"/>
-            <rect x="151.6" y="11.0" width="8.8" height="25.0"/>
-            <rect x="167.6" y="8.5" width="8.8" height="27.5"/>
-            <rect x="183.6" y="12.8" width="8.8" height="23.2"/>
+            <rect x="7.6" y="16.58" width="8.8" height="19.42"><title>Sep 24 · 55.1</title></rect>
+            <rect x="23.6" y="6.00" width="8.8" height="30.00"><title>Oct 1 · 61.3</title></rect>
+            <rect x="39.6" y="28.00" width="8.8" height="8.00"><title>Oct 8 · 48.4</title></rect>
+            <rect x="55.6" y="12.81" width="8.8" height="23.19"><title>Oct 15 · 57.3</title></rect>
+            <rect x="71.6" y="14.86" width="8.8" height="21.14"><title>Oct 22 · 56.1</title></rect>
+            <rect x="87.6" y="14.86" width="8.8" height="21.14"><title>Oct 29 · 56.1</title></rect>
+            <rect x="103.6" y="9.74" width="8.8" height="26.26"><title>Nov 5 · 59.1</title></rect>
+            <rect x="119.6" y="15.55" width="8.8" height="20.45"><title>Nov 12 · 55.7</title></rect>
+            <rect x="135.6" y="18.96" width="8.8" height="17.04"><title>Nov 19 · 53.7</title></rect>
+            <rect x="151.6" y="11.10" width="8.8" height="24.90"><title>Nov 26 · 58.3</title></rect>
+            <rect x="167.6" y="8.88" width="8.8" height="27.12"><title>Dec 3 · 59.6</title></rect>
+            <rect x="183.6" y="12.81" width="8.8" height="23.19"><title>Dec 10 · 57.3</title></rect>
           </g>
-          <line x1="4" y1="14.4" x2="196" y2="14.4" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
+          <line x1="4" y1="14.17" x2="196" y2="14.17" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
         </svg>
         <div class="kpi-v3-spark-caption"><span>12 wk avg 56.5</span><span>this week</span></div>
       </div>
     </div>
 
     <div class="kpi-v3">
-      <div class="kpi-v3-label">Non-renewal · 7d<span class="info" data-tip="Rolling 7-day non-renewal rate: share of subs whose FIs closed this week whose customer did not continue. 2025 real data."></span></div>
+      <div class="kpi-v3-label">Non-renewal (churn) · 7d<span class="info" data-tip="Rolling 7-day non-renewal rate: share of subs returned this week whose customer did not continue — this is churn measured at return time. The renewal decision was made ~1 month before return but is observed on the return date."></span></div>
       <div class="kpi-v3-value-row">
         <span class="kpi-v3-value">48.4<span class="unit">%</span></span>
         <span class="kpi-v3-delta up">−0.8pp<span class="base"> vs last week</span></span>
@@ -753,27 +958,66 @@
       <div class="kpi-v3-spark">
         <svg viewBox="0 0 200 40" preserveAspectRatio="none">
           <g fill="#111">
-            <rect x="7.6" y="20.7" width="8.8" height="15.3"/>
-            <rect x="23.6" y="8.6" width="8.8" height="27.4"/>
-            <rect x="39.6" y="18.4" width="8.8" height="17.6"/>
-            <rect x="55.6" y="19.8" width="8.8" height="16.2"/>
-            <rect x="71.6" y="18.9" width="8.8" height="17.1"/>
-            <rect x="87.6" y="21.8" width="8.8" height="14.2"/>
-            <rect x="103.6" y="15.7" width="8.8" height="20.3"/>
-            <rect x="119.6" y="12.2" width="8.8" height="23.8"/>
-            <rect x="135.6" y="30.7" width="8.8" height="5.3"/>
-            <rect x="151.6" y="15.2" width="8.8" height="20.8"/>
-            <rect x="167.6" y="5.8" width="8.8" height="30.2"/>
-            <rect x="183.6" y="7.7" width="8.8" height="28.3"/>
+            <rect x="7.6" y="19.12" width="8.8" height="16.88"><title>Sep 24 · 42.7%</title></rect>
+            <rect x="23.6" y="8.42" width="8.8" height="27.58"><title>Oct 1 · 48.0%</title></rect>
+            <rect x="39.6" y="17.10" width="8.8" height="18.90"><title>Oct 8 · 43.7%</title></rect>
+            <rect x="55.6" y="18.31" width="8.8" height="17.69"><title>Oct 15 · 43.1%</title></rect>
+            <rect x="71.6" y="17.50" width="8.8" height="18.50"><title>Oct 22 · 43.5%</title></rect>
+            <rect x="87.6" y="20.13" width="8.8" height="15.87"><title>Oct 29 · 42.2%</title></rect>
+            <rect x="103.6" y="14.68" width="8.8" height="21.32"><title>Nov 5 · 44.9%</title></rect>
+            <rect x="119.6" y="11.65" width="8.8" height="24.35"><title>Nov 12 · 46.4%</title></rect>
+            <rect x="135.6" y="28.00" width="8.8" height="8.00"><title>Nov 19 · 38.3%</title></rect>
+            <rect x="151.6" y="14.28" width="8.8" height="21.72"><title>Nov 26 · 45.1%</title></rect>
+            <rect x="167.6" y="6.00" width="8.8" height="30.00"><title>Dec 3 · 49.2%</title></rect>
+            <rect x="183.6" y="7.61" width="8.8" height="28.39"><title>Dec 10 · 48.4%</title></rect>
           </g>
-          <line x1="4" y1="16.3" x2="196" y2="16.3" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
+          <line x1="4" y1="15.28" x2="196" y2="15.28" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
         </svg>
         <div class="kpi-v3-spark-caption"><span>12 wk avg 44.6%</span><span>this week</span></div>
       </div>
     </div>
 
     <div class="kpi-v3">
-      <div class="kpi-v3-label">Damage-billed share · 7d<span class="info" data-tip="Rolling 7-day share of FIs closed this week with a damage bill > €0. Volume signal for what Rec 1 targets."></span></div>
+      <div class="kpi-v3-label">Customers renewing / day<span class="info" data-tip="Rolling 7-day average of returned subs per day whose customer continued with FINN. Return-time volume metric — complement of 'Returns processed / day' (both track return-time throughput)."></span></div>
+      <div class="kpi-v3-value-row">
+        <span class="kpi-v3-value">29.6</span>
+        <span class="kpi-v3-delta flat">−0.7<span class="base"> vs last week</span></span>
+      </div>
+      <div class="kpi-v3-spark">
+        <svg viewBox="0 0 200 40" preserveAspectRatio="none">
+          <g fill="#111">
+            <rect x="7.6" y="11.69" width="8.8" height="24.31"><title>Sep 24 · 31.6</title></rect>
+            <rect x="23.6" y="10.55" width="8.8" height="25.45"><title>Oct 1 · 31.9</title></rect>
+            <rect x="39.6" y="28.00" width="8.8" height="8.00"><title>Oct 8 · 27.3</title></rect>
+            <rect x="55.6" y="7.90" width="8.8" height="28.10"><title>Oct 15 · 32.6</title></rect>
+            <rect x="71.6" y="11.31" width="8.8" height="24.69"><title>Oct 22 · 31.7</title></rect>
+            <rect x="87.6" y="8.66" width="8.8" height="27.34"><title>Oct 29 · 32.4</title></rect>
+            <rect x="103.6" y="7.90" width="8.8" height="28.10"><title>Nov 5 · 32.6</title></rect>
+            <rect x="119.6" y="18.14" width="8.8" height="17.86"><title>Nov 12 · 29.9</title></rect>
+            <rect x="135.6" y="6.00" width="8.8" height="30.00"><title>Nov 19 · 33.1</title></rect>
+            <rect x="151.6" y="10.17" width="8.8" height="25.83"><title>Nov 26 · 32.0</title></rect>
+            <rect x="167.6" y="16.62" width="8.8" height="19.38"><title>Dec 3 · 30.3</title></rect>
+            <rect x="183.6" y="19.28" width="8.8" height="16.72"><title>Dec 10 · 29.6</title></rect>
+          </g>
+          <line x1="4" y1="13.21" x2="196" y2="13.21" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
+        </svg>
+        <div class="kpi-v3-spark-caption"><span>12 wk avg 31.2</span><span>this week</span></div>
+      </div>
+    </div>
+    </div>  <!-- /return-time kpi-v3-row -->
+    </div>  <!-- /return-time kpi-band -->
+
+    <!-- FI-time band -->
+    <div class="kpi-band">
+      <div class="kpi-band-title-row">
+        <div class="kpi-band-title">FI closed this week<span class="kpi-band-date">· Dec 4–10</span></div>
+        <span class="band-pill fi">FI-time</span>
+      </div>
+      <div class="kpi-band-caption">Final invoices processed this week — on subs returned ~Nov 6–12 (FI lands ~30d after return).</div>
+      <div class="kpi-v3-row">
+
+    <div class="kpi-v3">
+      <div class="kpi-v3-label">Damage-billed share · 7d<span class="info" data-tip="Rolling 7-day share of FI closed this week with a damage bill > €0. FI-time metric — reflects invoices processed this week on subs returned ~30 days ago."></span></div>
       <div class="kpi-v3-value-row">
         <span class="kpi-v3-value">58.1<span class="unit">%</span></span>
         <span class="kpi-v3-delta down">+2.7pp<span class="base"> vs last week</span></span>
@@ -781,27 +1025,27 @@
       <div class="kpi-v3-spark">
         <svg viewBox="0 0 200 40" preserveAspectRatio="none">
           <g fill="#111">
-            <rect x="7.6" y="6.6" width="8.8" height="29.4"/>
-            <rect x="23.6" y="9.7" width="8.8" height="26.3"/>
-            <rect x="39.6" y="18.2" width="8.8" height="17.8"/>
-            <rect x="55.6" y="13.3" width="8.8" height="22.7"/>
-            <rect x="71.6" y="17.2" width="8.8" height="18.8"/>
-            <rect x="87.6" y="21.8" width="8.8" height="14.2"/>
-            <rect x="103.6" y="27.4" width="8.8" height="8.6"/>
-            <rect x="119.6" y="32.9" width="8.8" height="3.1"/>
-            <rect x="135.6" y="20.6" width="8.8" height="15.4"/>
-            <rect x="151.6" y="28.3" width="8.8" height="7.7"/>
-            <rect x="167.6" y="21.5" width="8.8" height="14.5"/>
-            <rect x="183.6" y="17.8" width="8.8" height="18.2"/>
+            <rect x="7.6" y="6.00" width="8.8" height="30.00"><title>Sep 24 · 66.1%</title></rect>
+            <rect x="23.6" y="8.56" width="8.8" height="27.44"><title>Oct 1 · 63.9%</title></rect>
+            <rect x="39.6" y="15.66" width="8.8" height="20.34"><title>Oct 8 · 57.8%</title></rect>
+            <rect x="55.6" y="11.59" width="8.8" height="24.41"><title>Oct 15 · 61.3%</title></rect>
+            <rect x="71.6" y="14.85" width="8.8" height="21.15"><title>Oct 22 · 58.5%</title></rect>
+            <rect x="87.6" y="18.69" width="8.8" height="17.31"><title>Oct 29 · 55.2%</title></rect>
+            <rect x="103.6" y="23.34" width="8.8" height="12.66"><title>Nov 5 · 51.2%</title></rect>
+            <rect x="119.6" y="28.00" width="8.8" height="8.00"><title>Nov 12 · 47.2%</title></rect>
+            <rect x="135.6" y="17.64" width="8.8" height="18.36"><title>Nov 19 · 56.1%</title></rect>
+            <rect x="151.6" y="24.16" width="8.8" height="11.84"><title>Nov 26 · 50.5%</title></rect>
+            <rect x="167.6" y="18.45" width="8.8" height="17.55"><title>Dec 3 · 55.4%</title></rect>
+            <rect x="183.6" y="15.31" width="8.8" height="20.69"><title>Dec 10 · 58.1%</title></rect>
           </g>
-          <line x1="4" y1="19.6" x2="196" y2="19.6" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
+          <line x1="4" y1="16.83" x2="196" y2="16.83" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
         </svg>
         <div class="kpi-v3-spark-caption"><span>12 wk avg 56.8%</span><span>this week</span></div>
       </div>
     </div>
 
     <div class="kpi-v3">
-      <div class="kpi-v3-label">Median damage bill · 7d<span class="info" data-tip="Median damage bill amount on FIs closed in the current rolling 7-day window. 2025 real data."></span></div>
+      <div class="kpi-v3-label">Median damage bill · 7d<span class="info" data-tip="Median damage bill amount on FI closed in the current rolling 7-day window. 2025 real data."></span></div>
       <div class="kpi-v3-value-row">
         <span class="kpi-v3-value">€596</span>
         <span class="kpi-v3-delta up">−€83<span class="base"> vs last week</span></span>
@@ -809,27 +1053,27 @@
       <div class="kpi-v3-spark">
         <svg viewBox="0 0 200 40" preserveAspectRatio="none">
           <g fill="#111">
-            <rect x="7.6" y="19.0" width="8.8" height="17.0"/>
-            <rect x="23.6" y="10.1" width="8.8" height="25.9"/>
-            <rect x="39.6" y="8.4" width="8.8" height="27.6"/>
-            <rect x="55.6" y="21.3" width="8.8" height="14.7"/>
-            <rect x="71.6" y="25.1" width="8.8" height="10.9"/>
-            <rect x="87.6" y="29.3" width="8.8" height="6.7"/>
-            <rect x="103.6" y="18.5" width="8.8" height="17.5"/>
-            <rect x="119.6" y="21.2" width="8.8" height="14.8"/>
-            <rect x="135.6" y="21.2" width="8.8" height="14.8"/>
-            <rect x="151.6" y="19.4" width="8.8" height="16.6"/>
-            <rect x="167.6" y="18.1" width="8.8" height="17.9"/>
-            <rect x="183.6" y="23.5" width="8.8" height="12.5"/>
+            <rect x="7.6" y="17.20" width="8.8" height="18.80"><title>Sep 24 · €665</title></rect>
+            <rect x="23.6" y="7.82" width="8.8" height="28.18"><title>Oct 1 · €804</title></rect>
+            <rect x="39.6" y="6.00" width="8.8" height="30.00"><title>Oct 8 · €831</title></rect>
+            <rect x="55.6" y="19.63" width="8.8" height="16.37"><title>Oct 15 · €629</title></rect>
+            <rect x="71.6" y="23.61" width="8.8" height="12.39"><title>Oct 22 · €570</title></rect>
+            <rect x="87.6" y="28.00" width="8.8" height="8.00"><title>Oct 29 · €505</title></rect>
+            <rect x="103.6" y="16.66" width="8.8" height="19.34"><title>Nov 5 · €673</title></rect>
+            <rect x="119.6" y="19.43" width="8.8" height="16.57"><title>Nov 12 · €632</title></rect>
+            <rect x="135.6" y="19.43" width="8.8" height="16.57"><title>Nov 19 · €632</title></rect>
+            <rect x="151.6" y="17.54" width="8.8" height="18.46"><title>Nov 26 · €660</title></rect>
+            <rect x="167.6" y="16.26" width="8.8" height="19.74"><title>Dec 3 · €679</title></rect>
+            <rect x="183.6" y="21.86" width="8.8" height="14.14"><title>Dec 10 · €596</title></rect>
           </g>
-          <line x1="4" y1="19.6" x2="196" y2="19.6" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
+          <line x1="4" y1="17.81" x2="196" y2="17.81" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
         </svg>
         <div class="kpi-v3-spark-caption"><span>12 wk avg €656</span><span>this week</span></div>
       </div>
     </div>
 
     <div class="kpi-v3">
-      <div class="kpi-v3-label">Avg CSAT · 7d<span class="info" data-tip="Rolling 7-day mean CSAT (1-5 scale) on subs whose FIs closed this week (surveyed subset). 2025 real data."></span></div>
+      <div class="kpi-v3-label">Avg CSAT · 7d<span class="info" data-tip="Rolling 7-day mean CSAT (1-5 scale) on subs whose FI closed this week (surveyed subset). 2025 real data."></span></div>
       <div class="kpi-v3-value-row">
         <span class="kpi-v3-value">2.85<span class="unit">/5</span></span>
         <span class="kpi-v3-delta down">−0.16<span class="base"> vs last week</span></span>
@@ -837,26 +1081,29 @@
       <div class="kpi-v3-spark">
         <svg viewBox="0 0 200 40" preserveAspectRatio="none">
           <g fill="#111">
-            <rect x="7.6" y="11.3" width="8.8" height="24.7"/>
-            <rect x="23.6" y="33.0" width="8.8" height="3.0"/>
-            <rect x="39.6" y="13.8" width="8.8" height="22.2"/>
-            <rect x="55.6" y="8.5" width="8.8" height="27.5"/>
-            <rect x="71.6" y="15.9" width="8.8" height="20.1"/>
-            <rect x="87.6" y="13.0" width="8.8" height="23.0"/>
-            <rect x="103.6" y="11.7" width="8.8" height="24.3"/>
-            <rect x="119.6" y="10.6" width="8.8" height="25.4"/>
-            <rect x="135.6" y="6.3" width="8.8" height="29.7"/>
-            <rect x="151.6" y="6.1" width="8.8" height="29.9"/>
-            <rect x="167.6" y="14.5" width="8.8" height="21.5"/>
-            <rect x="183.6" y="17.9" width="8.8" height="18.1"/>
+            <rect x="7.6" y="10.19" width="8.8" height="25.81"><title>Sep 24 · 3.16</title></rect>
+            <rect x="23.6" y="28.00" width="8.8" height="8.00"><title>Oct 1 · 2.14</title></rect>
+            <rect x="39.6" y="12.29" width="8.8" height="23.71"><title>Oct 8 · 3.04</title></rect>
+            <rect x="55.6" y="7.92" width="8.8" height="28.08"><title>Oct 15 · 3.29</title></rect>
+            <rect x="71.6" y="14.03" width="8.8" height="21.97"><title>Oct 22 · 2.94</title></rect>
+            <rect x="87.6" y="11.59" width="8.8" height="24.41"><title>Oct 29 · 3.08</title></rect>
+            <rect x="103.6" y="10.54" width="8.8" height="25.46"><title>Nov 5 · 3.14</title></rect>
+            <rect x="119.6" y="9.67" width="8.8" height="26.33"><title>Nov 12 · 3.19</title></rect>
+            <rect x="135.6" y="6.17" width="8.8" height="29.83"><title>Nov 19 · 3.39</title></rect>
+            <rect x="151.6" y="6.00" width="8.8" height="30.00"><title>Nov 26 · 3.4</title></rect>
+            <rect x="167.6" y="12.81" width="8.8" height="23.19"><title>Dec 3 · 3.01</title></rect>
+            <rect x="183.6" y="15.60" width="8.8" height="20.40"><title>Dec 10 · 2.85</title></rect>
           </g>
-          <line x1="4" y1="13.5" x2="196" y2="13.5" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
+          <line x1="4" y1="12.11" x2="196" y2="12.11" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
         </svg>
         <div class="kpi-v3-spark-caption"><span>12 wk avg 3.05</span><span>this week</span></div>
       </div>
     </div>
 
-  </div>
+    </div>  <!-- /FI-time kpi-v3-row -->
+    </div>  <!-- /FI-time kpi-band -->
+
+  </div>  <!-- /kpi-band-group -->
 
   <!-- Old KPI + strip block deleted — replaced by the v3 KPI row above -->
   <div style="display:none;">
@@ -910,153 +1157,328 @@
   </div>
   <!-- end of hidden old-KPI block -->
 
-  <div class="mid-row">
+  <!-- Row A: Non-renewal + CSAT monthly (bar charts, full breathing room) -->
+  <div class="mid-row-charts">
+
+    <div class="panel">
+      <div class="month-chart-title">Non-renewal (churn) · monthly
+        <span class="info" data-tip="Monthly non-renewal rate (% of subs returned in the month whose customer did not continue). 2025 real data, y-axis 0-100%. Red dashed line = 12-month average (48.9%). H2 dip (Aug-Dec sits ~5pp below H1) is likely cohort-composition, NOT a real renewal improvement — larger cohorts signed in H2 2024 maturing at once, possibly on different acquisition terms. Do NOT read as a trend until we split by signup cohort. Hover a bar for the exact monthly value."></span>
+        <span class="month-chart-avg">avg 48.9%</span>
+      </div>
+      <div class="csat-legend">
+        <span class="csat-legend-swatch"><span class="box" style="background:#111"></span>Monthly non-renewal %</span>
+        <span class="csat-legend-swatch"><span class="box" style="width:14px;height:0;border-top:1.5px dashed #a63232;background:none;"></span>12-month average (48.9%)</span>
+      </div>
+      <div class="month-chart">
+        <svg viewBox="0 0 520 120" preserveAspectRatio="none">
+          <!-- gridlines every 25% -->
+          <g stroke="#f0ede8" stroke-width="0.5">
+            <line x1="20" y1="10"  x2="500" y2="10"/>
+            <line x1="20" y1="35"  x2="500" y2="35"/>
+            <line x1="20" y1="60"  x2="500" y2="60"/>
+            <line x1="20" y1="85"  x2="500" y2="85"/>
+            <line x1="20" y1="110" x2="500" y2="110"/>
+          </g>
+          <g fill="#111">
+            <rect x="21.4"  y="53.4" width="22.8" height="56.6"><title>Jan · 56.6%</title></rect>
+            <rect x="62.6"  y="57.4" width="22.8" height="52.6"><title>Feb · 52.6%</title></rect>
+            <rect x="104.0" y="54.2" width="22.8" height="55.8"><title>Mar · 55.8%</title></rect>
+            <rect x="145.4" y="58.4" width="22.8" height="51.6"><title>Apr · 51.6%</title></rect>
+            <rect x="186.6" y="58.5" width="22.8" height="51.5"><title>May · 51.5%</title></rect>
+            <rect x="228.0" y="60.0" width="22.8" height="50.0"><title>Jun · 50.0%</title></rect>
+            <rect x="269.4" y="61.0" width="22.8" height="49.0"><title>Jul · 49.0%</title></rect>
+            <rect x="310.6" y="67.6" width="22.8" height="42.4"><title>Aug · 42.4% — likely cohort-composition, not renewal improvement</title></rect>
+            <rect x="352.0" y="64.1" width="22.8" height="45.9"><title>Sep · 45.9% — likely cohort-composition, not renewal improvement</title></rect>
+            <rect x="393.4" y="66.5" width="22.8" height="43.5"><title>Oct · 43.5% — likely cohort-composition, not renewal improvement</title></rect>
+            <rect x="434.6" y="66.4" width="22.8" height="43.6"><title>Nov · 43.6% — likely cohort-composition, not renewal improvement</title></rect>
+            <rect x="476.0" y="65.4" width="22.8" height="44.6"><title>Dec · 44.6% — likely cohort-composition, not renewal improvement</title></rect>
+          </g>
+          <!-- value labels above each bar (nudged clear of the 48.9% avg line at y=61.1) -->
+          <g font-size="8.5" fill="#111" text-anchor="middle" font-weight="700">
+            <text x="32.8"  y="49.4">57%</text>
+            <text x="74.0"  y="53.4">53%</text>
+            <text x="115.4" y="50.2">56%</text>
+            <text x="156.8" y="54.4">52%</text>
+            <text x="198.0" y="54.5">52%</text>
+            <text x="239.4" y="56.0">50%</text>
+            <text x="280.8" y="57.0">49%</text>
+            <text x="322.0" y="64.6">42%</text>
+            <text x="363.4" y="58.0">46%</text>
+            <text x="404.8" y="63.5">44%</text>
+            <text x="446.0" y="63.4">44%</text>
+            <text x="487.4" y="62.4">45%</text>
+          </g>
+          <!-- avg line at 48.9% -->
+          <line x1="12" y1="61.1" x2="508" y2="61.1" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
+          <!-- y-axis labels 0/50/100 -->
+          <g font-size="7" fill="#7a7570" text-anchor="start">
+            <text x="4" y="12">100%</text>
+            <text x="4" y="62">50%</text>
+            <text x="4" y="114">0%</text>
+          </g>
+          <!-- H2 caveat band -->
+          <text x="398" y="20" font-size="6.5" fill="#b47015" font-style="italic" text-anchor="middle">Aug-Dec dip: likely cohort mix, not a real improvement</text>
+          <line x1="308" y1="22" x2="500" y2="22" stroke="#b47015" stroke-width="0.5" stroke-dasharray="1,1"/>
+        </svg>
+        <div class="month-chart-axis">
+          <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+          <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="month-chart-title">Detractor vs Promoter share · monthly
+        <span class="info" data-tip="Share of surveyed customers giving CSAT 1-3 (Detractor) vs 4-5 (Promoter), 2025. Direction: Detractor line going DOWN = getting better; Promoter line going UP = getting better. Q4 recovery visible — lines cross in Nov (first month since Jan where Promoter > Detractor). Bimodal distribution means the two lines nearly sum to 100%."></span>
+        <span class="month-chart-avg">n=3,309 · 2025 surveyed</span>
+      </div>
+      <div class="csat-legend">
+        <span class="csat-legend-swatch"><span class="box" style="background:var(--alert)"></span>Detractor (1-3) — lower is better</span>
+        <span class="csat-legend-swatch"><span class="box" style="background:var(--good)"></span>Promoter (4-5) — higher is better</span>
+        <span class="csat-legend-swatch" style="margin-left:auto;"><span class="box" style="background:#7a7570"></span>50% reference</span>
+      </div>
+      <div class="month-chart">
+        <svg viewBox="0 0 520 120" preserveAspectRatio="none">
+          <!-- 50% reference line (fixed anchor — visual midpoint, not data) -->
+          <line x1="20" y1="60" x2="500" y2="60" stroke="#7a7570" stroke-width="0.5" stroke-dasharray="3,3">
+            <title>50% reference — fixed anchor for reading whether Detractor or Promoter share is currently larger. Not a trend line.</title>
+          </line>
+          <text x="504" y="62" font-size="7" fill="#7a7570">50%</text>
+          <!-- Detractor line (CSAT 1-3) -->
+          <polyline points="32.7,56.1 74.0,51.4 115.3,47.7 156.7,52.0 198.0,47.3 239.3,46.8 280.7,49.3 322.0,44.4 363.3,49.9 404.7,58.5 446.0,62.8 487.3,55.9"
+                    fill="none" stroke="#a63232" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Promoter line (CSAT 4-5) -->
+          <polyline points="32.7,63.9 74.0,68.6 115.3,72.3 156.7,68.0 198.0,72.7 239.3,73.2 280.7,70.7 322.0,75.6 363.3,70.1 404.7,61.5 446.0,57.2 487.3,64.1"
+                    fill="none" stroke="#2a7a3f" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Detractor dots + tooltips -->
+          <circle cx="32.7"  cy="56.1" r="2" fill="#a63232"><title>Jan · Detractor 53.9%</title></circle>
+          <circle cx="74.0"  cy="51.4" r="2" fill="#a63232"><title>Feb · Detractor 58.6%</title></circle>
+          <circle cx="115.3" cy="47.7" r="2" fill="#a63232"><title>Mar · Detractor 62.3%</title></circle>
+          <circle cx="156.7" cy="52.0" r="2" fill="#a63232"><title>Apr · Detractor 58.0%</title></circle>
+          <circle cx="198.0" cy="47.3" r="2" fill="#a63232"><title>May · Detractor 62.7%</title></circle>
+          <circle cx="239.3" cy="46.8" r="2" fill="#a63232"><title>Jun · Detractor 63.2%</title></circle>
+          <circle cx="280.7" cy="49.3" r="2" fill="#a63232"><title>Jul · Detractor 60.7%</title></circle>
+          <circle cx="322.0" cy="44.4" r="2" fill="#a63232"><title>Aug · Detractor 65.6%</title></circle>
+          <circle cx="363.3" cy="49.9" r="2" fill="#a63232"><title>Sep · Detractor 60.1%</title></circle>
+          <circle cx="404.7" cy="58.5" r="2" fill="#a63232"><title>Oct · Detractor 51.5%</title></circle>
+          <circle cx="446.0" cy="62.8" r="2" fill="#a63232"><title>Nov · Detractor 47.2%</title></circle>
+          <circle cx="487.3" cy="55.9" r="2" fill="#a63232"><title>Dec · Detractor 54.1%</title></circle>
+          <!-- Promoter dots + tooltips -->
+          <circle cx="32.7"  cy="63.9" r="2" fill="#2a7a3f"><title>Jan · Promoter 46.1%</title></circle>
+          <circle cx="74.0"  cy="68.6" r="2" fill="#2a7a3f"><title>Feb · Promoter 41.4%</title></circle>
+          <circle cx="115.3" cy="72.3" r="2" fill="#2a7a3f"><title>Mar · Promoter 37.7%</title></circle>
+          <circle cx="156.7" cy="68.0" r="2" fill="#2a7a3f"><title>Apr · Promoter 42.0%</title></circle>
+          <circle cx="198.0" cy="72.7" r="2" fill="#2a7a3f"><title>May · Promoter 37.3%</title></circle>
+          <circle cx="239.3" cy="73.2" r="2" fill="#2a7a3f"><title>Jun · Promoter 36.8%</title></circle>
+          <circle cx="280.7" cy="70.7" r="2" fill="#2a7a3f"><title>Jul · Promoter 39.3%</title></circle>
+          <circle cx="322.0" cy="75.6" r="2" fill="#2a7a3f"><title>Aug · Promoter 34.4%</title></circle>
+          <circle cx="363.3" cy="70.1" r="2" fill="#2a7a3f"><title>Sep · Promoter 39.9%</title></circle>
+          <circle cx="404.7" cy="61.5" r="2" fill="#2a7a3f"><title>Oct · Promoter 48.5%</title></circle>
+          <circle cx="446.0" cy="57.2" r="2" fill="#2a7a3f"><title>Nov · Promoter 52.8%</title></circle>
+          <circle cx="487.3" cy="64.1" r="2" fill="#2a7a3f"><title>Dec · Promoter 45.9%</title></circle>
+          <!-- Detractor value labels (below the dot, on the Detractor side) -->
+          <g font-size="6.5" fill="#a63232" text-anchor="middle" font-weight="600">
+            <text x="32.7"  y="63.6">54%</text>
+            <text x="74.0"  y="58.9">59%</text>
+            <text x="115.3" y="55.2">62%</text>
+            <text x="156.7" y="59.5">58%</text>
+            <text x="198.0" y="54.8">63%</text>
+            <text x="239.3" y="54.3">63%</text>
+            <text x="280.7" y="56.8">61%</text>
+            <text x="322.0" y="51.9">66%</text>
+            <text x="363.3" y="57.4">60%</text>
+            <text x="404.7" y="66.0">52%</text>
+            <text x="446.0" y="70.3">47%</text>
+            <text x="487.3" y="63.4">54%</text>
+          </g>
+          <!-- Promoter value labels (above the dot, on the Promoter side) -->
+          <g font-size="6.5" fill="#2a7a3f" text-anchor="middle" font-weight="600">
+            <text x="32.7"  y="70.4">46%</text>
+            <text x="74.0"  y="75.1">41%</text>
+            <text x="115.3" y="78.8">38%</text>
+            <text x="156.7" y="74.5">42%</text>
+            <text x="198.0" y="79.2">37%</text>
+            <text x="239.3" y="79.7">37%</text>
+            <text x="280.7" y="77.2">39%</text>
+            <text x="322.0" y="82.1">34%</text>
+            <text x="363.3" y="76.6">40%</text>
+            <text x="404.7" y="68.0">49%</text>
+            <text x="446.0" y="53.7">53%</text>
+            <text x="487.3" y="70.6">46%</text>
+          </g>
+          <!-- Y-axis reference labels -->
+          <g font-size="7" fill="#7a7570" text-anchor="start">
+            <text x="4" y="22">70%</text>
+            <text x="4" y="112">30%</text>
+          </g>
+        </svg>
+        <div class="month-chart-axis">
+          <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+          <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row B: category list + action queues -->
+  <div class="mid-row-details">
 
     <!-- Monthly avg billed € by damage category -->
     <div class="panel">
       <div class="panel-header">
-        <div class="panel-title">Monthly avg billed € by damage category<span class="info" data-tip="Monthly-average billed damage revenue by category and type across 2025. German labels match the appraisal form; hover a label for English. Grey bars flag coverage-review types. Source: Q22."></span></div>
-        <div class="panel-caption">2025 · monthly avg</div>
+        <div class="panel-title">Monthly avg billed € — <span data-view-label="category">by body-part category</span><span data-view-label="type" style="display:none;">by damage type</span><span class="info" data-tip="Monthly-average billed damage revenue across 2025. Toggle CATEGORY (body-part, expandable to see which damage types drive each) or TYPE (flat, ranked by €). German labels match the appraisal form; hover for English. Grey bars flag coverage-review types. Source: Q22."></span></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="view-toggle" role="tablist">
+            <button type="button" class="active" onclick="switchView(this,'category')">Category</button>
+            <button type="button" onclick="switchView(this,'type')">Type</button>
+          </div>
+          <div class="panel-caption">2025 · monthly avg</div>
+        </div>
       </div>
+      <div class="view-panel active" data-view="category">
       <div class="hbars">
+        <!-- Sonstige (Other) — accident/damage-not-specific -->
         <div class="hbar-row expandable" onclick="toggleChildren(this)">
-          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Door">Tür</span></span>
-          <div class="hbar-track"><div class="hbar-fill" style="width:80%"></div></div>
-          <span class="hbar-value">€132k</span>
+          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Other body/general">Sonstige</span></span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div>
+          <span class="hbar-value">€192k</span>
         </div>
         <div class="hbar-children">
-          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:74%"></div></div><span class="hbar-value">€72k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Delle / Beule</span><div class="hbar-track"><div class="hbar-fill" style="width:44%"></div></div><span class="hbar-value">€42k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Lackschaden</span><div class="hbar-track"><div class="hbar-fill" style="width:18%"></div></div><span class="hbar-value">€18k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Unfallschaden</span><div class="hbar-track"><div class="hbar-fill" style="width:24%"></div></div><span class="hbar-value">€47k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Schadhaft</span><div class="hbar-track"><div class="hbar-fill" style="width:23%"></div></div><span class="hbar-value">€45k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:22%"></div></div><span class="hbar-value">€43k</span></div>
         </div>
 
         <div class="hbar-row expandable" onclick="toggleChildren(this)">
           <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Bumper">Stoßfänger</span></span>
-          <div class="hbar-track"><div class="hbar-fill" style="width:64%"></div></div>
-          <span class="hbar-value">€106k</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:88%"></div></div>
+          <span class="hbar-value">€169k</span>
         </div>
         <div class="hbar-children">
-          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:56%"></div></div><span class="hbar-value">€41k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Delle / Beule</span><div class="hbar-track"><div class="hbar-fill" style="width:36%"></div></div><span class="hbar-value">€27k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Bruch</span><div class="hbar-track"><div class="hbar-fill" style="width:26%"></div></div><span class="hbar-value">€19k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Verformt / Verzogen</span><div class="hbar-track"><div class="hbar-fill" style="width:16%"></div></div><span class="hbar-value">€12k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:62%"></div></div><span class="hbar-value">€119k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Schadhaft</span><div class="hbar-track"><div class="hbar-fill" style="width:18%"></div></div><span class="hbar-value">€34k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Delle / Beule</span><div class="hbar-track"><div class="hbar-fill" style="width:3%"></div></div><span class="hbar-value">€6k</span></div>
+        </div>
+
+        <div class="hbar-row expandable" onclick="toggleChildren(this)">
+          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Door">Tür</span></span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:64%"></div></div>
+          <span class="hbar-value">€124k</span>
+        </div>
+        <div class="hbar-children">
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:33%"></div></div><span class="hbar-value">€64k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Schadhaft</span><div class="hbar-track"><div class="hbar-fill" style="width:16%"></div></div><span class="hbar-value">€30k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Delle / Beule</span><div class="hbar-track"><div class="hbar-fill" style="width:13%"></div></div><span class="hbar-value">€25k</span></div>
         </div>
 
         <div class="hbar-row expandable" onclick="toggleChildren(this)">
           <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Wheel / rim">Felge</span></span>
-          <div class="hbar-track"><div class="hbar-fill" style="width:44%"></div></div>
-          <span class="hbar-value">€72k</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:50%"></div></div>
+          <span class="hbar-value">€97k</span>
         </div>
         <div class="hbar-children">
-          <div class="hbar-row"><span class="hbar-label">Materialabtrag</span><div class="hbar-track"><div class="hbar-fill" style="width:70%"></div></div><span class="hbar-value">€48k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Schadhaft</span><div class="hbar-track"><div class="hbar-fill" style="width:30%"></div></div><span class="hbar-value">€22k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:33%"></div></div><span class="hbar-value">€63k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Materialabtrag</span><div class="hbar-track"><div class="hbar-fill" style="width:9%"></div></div><span class="hbar-value">€17k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Schadhaft</span><div class="hbar-track"><div class="hbar-fill" style="width:7%"></div></div><span class="hbar-value">€14k</span></div>
         </div>
 
         <div class="hbar-row expandable" onclick="toggleChildren(this)">
           <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Windshield / glass">Scheibe</span></span>
-          <div class="hbar-track"><div class="hbar-fill mute" style="width:52%"></div></div>
-          <span class="hbar-value">€84k</span>
+          <div class="hbar-track"><div class="hbar-fill mute" style="width:20%"></div></div>
+          <span class="hbar-value">€39k</span>
         </div>
         <div class="hbar-children">
-          <div class="hbar-row"><span class="hbar-label">Steinschlag</span><div class="hbar-track"><div class="hbar-fill mute" style="width:88%"></div></div><span class="hbar-value">€74k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Bruch</span><div class="hbar-track"><div class="hbar-fill" style="width:12%"></div></div><span class="hbar-value">€10k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Steinschlag</span><div class="hbar-track"><div class="hbar-fill mute" style="width:14%"></div></div><span class="hbar-value">€27k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Bruch</span><div class="hbar-track"><div class="hbar-fill" style="width:4%"></div></div><span class="hbar-value">€7k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:2%"></div></div><span class="hbar-value">€4k</span></div>
         </div>
 
         <div class="hbar-row expandable" onclick="toggleChildren(this)">
-          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Other">Sonstige</span></span>
-          <div class="hbar-track"><div class="hbar-fill" style="width:46%"></div></div>
-          <span class="hbar-value">€76k</span>
+          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Hood">Motorhaube</span></span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:16%"></div></div>
+          <span class="hbar-value">€30k</span>
         </div>
         <div class="hbar-children">
-          <div class="hbar-row"><span class="hbar-label">Hagelschaden</span><div class="hbar-track"><div class="hbar-fill mute" style="width:60%"></div></div><span class="hbar-value">€40k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Unfallschaden</span><div class="hbar-track"><div class="hbar-fill" style="width:30%"></div></div><span class="hbar-value">€19k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Fehlend / Demontiert</span><div class="hbar-track"><div class="hbar-fill" style="width:18%"></div></div><span class="hbar-value">€12k</span></div>
-          <div class="hbar-row"><span class="hbar-label">Tierschaden</span><div class="hbar-track"><div class="hbar-fill" style="width:6%"></div></div><span class="hbar-value">€4k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:4%"></div></div><span class="hbar-value">€8k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Delle / Beule</span><div class="hbar-track"><div class="hbar-fill" style="width:4%"></div></div><span class="hbar-value">€7k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Steinschlag</span><div class="hbar-track"><div class="hbar-fill mute" style="width:3%"></div></div><span class="hbar-value">€6k</span></div>
         </div>
-      </div>
-    </div>
 
-    <!-- Non-renewal % monthly (2025) -->
-    <div class="panel">
-      <div class="month-chart-title">Non-renewal · monthly
-        <span class="info" data-tip="Monthly non-renewal rate (% of subs returned in the month whose customer did not continue). 2025 real data. Red dashed line = 12-month average (48.9%)."></span>
-        <span class="month-chart-avg">avg 48.9%</span>
-      </div>
-      <div class="month-chart">
-        <svg viewBox="0 0 260 100" preserveAspectRatio="none">
-          <g fill="#111">
-            <rect x="10.7" y="13.7" width="11.4" height="80.3"/>
-            <rect x="31.3" y="35.7" width="11.4" height="58.3"/>
-            <rect x="52.0" y="18.1" width="11.4" height="75.9"/>
-            <rect x="72.7" y="41.2" width="11.4" height="52.8"/>
-            <rect x="93.3" y="41.8" width="11.4" height="52.2"/>
-            <rect x="114.0" y="50.0" width="11.4" height="44.0"/>
-            <rect x="134.7" y="55.5" width="11.4" height="38.5"/>
-            <rect x="155.3" y="91.8" width="11.4" height="2.2"/>
-            <rect x="176.0" y="72.6" width="11.4" height="21.4"/>
-            <rect x="196.7" y="85.8" width="11.4" height="8.2"/>
-            <rect x="217.3" y="85.2" width="11.4" height="8.8"/>
-            <rect x="238.0" y="79.7" width="11.4" height="14.3"/>
-          </g>
-          <line x1="6" y1="55.9" x2="254" y2="55.9" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
-          <g font-size="8" fill="#7a7570" text-anchor="start">
-            <text x="2" y="10">58%</text>
-            <text x="2" y="98">42%</text>
-          </g>
-        </svg>
-        <div class="month-chart-axis">
-          <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
-          <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+        <div class="hbar-row expandable" onclick="toggleChildren(this)">
+          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Tailgate">Heckklappe</span></span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:13%"></div></div>
+          <span class="hbar-value">€25k</span>
         </div>
-      </div>
-    </div>
+        <div class="hbar-children">
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:7%"></div></div><span class="hbar-value">€13k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Delle / Beule</span><div class="hbar-track"><div class="hbar-fill" style="width:3%"></div></div><span class="hbar-value">€6k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Schadhaft</span><div class="hbar-track"><div class="hbar-fill" style="width:3%"></div></div><span class="hbar-value">€5k</span></div>
+        </div>
 
-    <!-- Avg CSAT monthly (2025) -->
-    <div class="panel">
-      <div class="month-chart-title">Avg CSAT · monthly
-        <span class="info" data-tip="Monthly mean CSAT (1-5 scale) on surveyed subs. 2025 real data. Red dashed line = 12-month average (2.84)."></span>
-        <span class="month-chart-avg">avg 2.84</span>
-      </div>
-      <div class="month-chart">
-        <svg viewBox="0 0 260 100" preserveAspectRatio="none">
-          <g fill="#111">
-            <rect x="10.7" y="45.6" width="11.4" height="48.4"/>
-            <rect x="31.3" y="52.6" width="11.4" height="41.4"/>
-            <rect x="52.0" y="57.9" width="11.4" height="36.1"/>
-            <rect x="72.7" y="59.7" width="11.4" height="34.3"/>
-            <rect x="93.3" y="73.8" width="11.4" height="20.2"/>
-            <rect x="114.0" y="71.1" width="11.4" height="22.9"/>
-            <rect x="134.7" y="62.3" width="11.4" height="31.7"/>
-            <rect x="155.3" y="80.8" width="11.4" height="13.2"/>
-            <rect x="176.0" y="65.0" width="11.4" height="29.0"/>
-            <rect x="196.7" y="32.4" width="11.4" height="61.6"/>
-            <rect x="217.3" y="18.3" width="11.4" height="75.7"/>
-            <rect x="238.0" y="41.2" width="11.4" height="52.8"/>
-          </g>
-          <line x1="6" y1="55.1" x2="254" y2="55.1" stroke="#a63232" stroke-dasharray="3 2" stroke-width="1"/>
-          <g font-size="8" fill="#7a7570" text-anchor="start">
-            <text x="2" y="10">3.4</text>
-            <text x="2" y="98">2.4</text>
-          </g>
-        </svg>
-        <div class="month-chart-axis">
-          <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
-          <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+        <div class="hbar-row expandable" onclick="toggleChildren(this)">
+          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Interior">Innenraum</span></span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:10%"></div></div>
+          <span class="hbar-value">€19k</span>
+        </div>
+        <div class="hbar-children">
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:4%"></div></div><span class="hbar-value">€8k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Verschmutzt / Flecken</span><div class="hbar-track"><div class="hbar-fill" style="width:3%"></div></div><span class="hbar-value">€5k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Fehlend / Demontiert</span><div class="hbar-track"><div class="hbar-fill" style="width:2%"></div></div><span class="hbar-value">€3k</span></div>
+        </div>
+
+        <div class="hbar-row expandable" onclick="toggleChildren(this)">
+          <span class="hbar-label"><span class="caret">▶</span><span class="with-tip" title="Fender">Kotflügel</span></span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:10%"></div></div>
+          <span class="hbar-value">€18k</span>
+        </div>
+        <div class="hbar-children">
+          <div class="hbar-row"><span class="hbar-label">Kratzer</span><div class="hbar-track"><div class="hbar-fill" style="width:4%"></div></div><span class="hbar-value">€8k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Schadhaft</span><div class="hbar-track"><div class="hbar-fill" style="width:2%"></div></div><span class="hbar-value">€4k</span></div>
+          <div class="hbar-row"><span class="hbar-label">Delle / Beule</span><div class="hbar-track"><div class="hbar-fill" style="width:2%"></div></div><span class="hbar-value">€4k</span></div>
+        </div>
+
+        <!-- Small categories rolled up -->
+        <div class="hbar-row">
+          <span class="hbar-label" style="color:var(--muted);font-style:italic;">Other small (5 cat)</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:8%;opacity:0.5"></div></div>
+          <span class="hbar-value">€12k</span>
         </div>
       </div>
+      </div><!-- /view-panel category -->
+
+      <div class="view-panel" data-view="type">
+      <div class="hbars">
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Scratch">Kratzer</span></span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-value">€339k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Defective / damaged">Schadhaft</span></span><div class="hbar-track"><div class="hbar-fill" style="width:39%"></div></div><span class="hbar-value">€132k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Dent">Delle / Beule</span></span><div class="hbar-track"><div class="hbar-fill" style="width:14%"></div></div><span class="hbar-value">€48k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Accident damage">Unfallschaden</span></span><div class="hbar-track"><div class="hbar-fill" style="width:14%"></div></div><span class="hbar-value">€47k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Stone chip (often insured)">Steinschlag</span></span><div class="hbar-track"><div class="hbar-fill mute" style="width:10%"></div></div><span class="hbar-value">€33k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Material abrasion (rim wear)">Materialabtrag</span></span><div class="hbar-track"><div class="hbar-fill" style="width:5%"></div></div><span class="hbar-value">€17k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Glass breakage (often insured)">Bruch</span></span><div class="hbar-track"><div class="hbar-fill mute" style="width:2%"></div></div><span class="hbar-value">€7k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Soiling / stains">Verschmutzt / Flecken</span></span><div class="hbar-track"><div class="hbar-fill" style="width:2%"></div></div><span class="hbar-value">€5k</span></div>
+        <div class="hbar-row"><span class="hbar-label"><span class="with-tip" title="Missing / removed">Fehlend / Demontiert</span></span><div class="hbar-track"><div class="hbar-fill" style="width:1%"></div></div><span class="hbar-value">€3k</span></div>
+        <div class="hbar-row">
+          <span class="hbar-label" style="color:var(--muted);font-style:italic;">Other types (Lackschaden, Verformt, Hagelschaden, Vandalismus, Verätzung, …)</span>
+          <div class="hbar-track"><div class="hbar-fill" style="width:5%;opacity:0.5"></div></div>
+          <span class="hbar-value">€18k</span>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px;font-style:italic;">Flat ranking across all body-parts. Category view (toggle above) shows which body-parts each type lands on. Grey = coverage-review types (insurance often applies).</div>
+      </div>
+      </div><!-- /view-panel type -->
     </div>
 
     <!-- Action queues -->
     <div class="panel">
       <div class="panel-header">
         <div class="panel-title">Action queues<span class="info" data-tip="Invoices needing a human before send. Populated once Rec 1 pilot and Rec 2 white-glove flow are live. Layout only."></span></div>
-        <div class="panel-caption illus">today · layout only</div>
+        <div class="panel-caption illus">populates once pilots launch</div>
       </div>
       <div>
-        <div class="queue-row"><span class="queue-name">White-glove queue &gt; €2,000</span><div class="queue-count empty">—</div></div>
-        <div class="queue-row"><span class="queue-name">Bills below €150 floor</span><div class="queue-count empty">—</div></div>
-        <div class="queue-row"><span class="queue-name">Coverage-review types</span><div class="queue-count empty">—</div></div>
-        <div class="queue-row"><span class="queue-name">Appraiser variance flag</span><div class="queue-count empty">—</div></div>
+        <div class="queue-row"><span class="queue-name">Invoices &gt; €2,000 · needs a call before send</span><div class="queue-count empty">—</div></div>
+        <div class="queue-row"><span class="queue-name">Invoices ≤ €150 · waive per new policy</span><div class="queue-count empty">—</div></div>
+        <div class="queue-row"><span class="queue-name">Stone-chip / hail invoices · check insurance first</span><div class="queue-count empty">—</div></div>
+        <div class="queue-row"><span class="queue-name">Unusual appraisal price · needs second review</span><div class="queue-count empty">—</div></div>
       </div>
     </div>
   </div>
@@ -1142,7 +1564,7 @@
     <!-- Damage types trending this week -->
     <div class="bottom-panel">
       <div class="panel-header">
-        <div class="panel-title">Damage types · FI closings this week vs 12wk avg<span class="info" data-tip="Count of invoiced items per damage type on FIs closed in the week ending 2025-12-10, compared to weekly average across the 12 previous weeks. Real 2025 data from damage_items. Status/service labels excluded."></span></div>
+        <div class="panel-title">Damage types · FI closings this week vs 12wk avg<span class="info" data-tip="Count of invoiced items per damage type on FI closed in the week ending 2025-12-10, compared to weekly average across the 12 previous weeks. Real 2025 data from damage_items. Status/service labels excluded."></span></div>
         <div class="panel-caption">FI-close week Dec 4-10 · items invoiced</div>
       </div>
       <div class="trend-row-header">
@@ -1204,8 +1626,8 @@
     <!-- Bill-band distribution -->
     <div class="bottom-panel">
       <div class="panel-header">
-        <div class="panel-title">FIs closed this week · by damage bill size<span class="info" data-tip="Distribution of the 401 FIs closed in the week ending 2025-12-10 across damage-bill bands. Dark bar = this week's count; red tick = 12-week weekly average for that band."></span></div>
-        <div class="panel-caption">401 FIs · dark = this week · red tick = 12wk avg</div>
+        <div class="panel-title">FI closed this week · by damage bill size<span class="info" data-tip="Distribution of the 401 FI closed in the week ending 2025-12-10 across damage-bill bands. Dark bar = this week's count; red tick = 12-week weekly average for that band."></span></div>
+        <div class="panel-caption">401 invoices · dark = this week · red tick = 12wk avg</div>
       </div>
       <div class="band-list">
         <!-- max bar width scales to widest count = 168 (€0). Others as % of 168. -->
@@ -1345,9 +1767,16 @@
     </div>
   </div>
 
+  <div style="font-size:10.5px; color:var(--muted); margin-top:8px; padding:8px 0; border-top:1px solid var(--line-soft); line-height:1.5;">
+    <strong style="color:var(--ink-soft); font-weight:600;">Notes:</strong>
+    "Monthly avg billed € by damage category" shows the top 9 body-part categories accounting for 99% of 2025 billed damage.
+    Small categories (Außenspiegel, Beleuchtung, Karosserie-Säule, Elektrik, Anhängerkupplung, Batterie) rolled into "Other small".
+    Grey bars flag categories that include coverage-review types (e.g. Steinschlag).
+  </div>
+
   <div class="footer-strip">
-    <span>FINN Case Study · static mockup</span>
-    <span>Production: refresh 4h from <code>finn-case-ps.finn_case</code></span>
+    <span>Damage &amp; FI Ops Dashboard · static mockup</span>
+    <span>Data refresh: KPIs auto-refresh every 4h from data warehouse · pilot tracker updated weekly in Ops stand-up · no manual data entry required day-to-day</span>
   </div>
 
 </div>
@@ -1363,14 +1792,14 @@
   <!-- One row per initiative: baseline | control | treated | target | on-track light -->
   <div class="tracker-row">
     <div class="tracker-head">
-      <div class="tracker-title"><span class="idx">1</span>Billing-decision rules<span class="info" data-tip="Decision: at month 6, roll out fully if the pilot group is meaningfully happier than the control group and appraisers haven't started under-recording damage."></span></div>
+      <div class="tracker-title"><span class="idx">1</span>Smart Charge<span class="info" data-tip="Decision: at month 6, roll out fully if the pilot group is meaningfully happier than the control group and appraisers haven't started under-recording damage."></span></div>
       <div class="tracker-metric"><span class="lbl">Metric</span>Unhappy (CSAT ≤ 3) customers with small damage bills (≤€150)</div>
     </div>
     <div class="tracker-grid">
       <div class="tracker-cell">
         <div class="tracker-cell-label">Baseline</div>
         <div class="tracker-cell-value">43<span class="unit">%</span></div>
-        <div class="tracker-cell-source">2025 · n=211</div>
+        <div class="tracker-cell-source">2025 · surveyed n=211</div>
       </div>
       <div class="tracker-cell">
         <div class="tracker-cell-label">Current policy</div>
@@ -1397,14 +1826,14 @@
 
   <div class="tracker-row">
     <div class="tracker-head">
-      <div class="tracker-title"><span class="idx">2</span>White-glove call &gt; €2,000<span class="info" data-tip="Decision: at month 6, continue if called customers rate the invoice noticeably higher than uncalled ones. Retention impact reviewed after ~12 months once the data matures."></span></div>
+      <div class="tracker-title"><span class="idx">2</span>Soft Landing<span class="info" data-tip="Decision: at month 6, continue if called customers rate the invoice noticeably higher than uncalled ones. Retention impact reviewed after ~12 months once the data matures."></span></div>
       <div class="tracker-metric"><span class="lbl">Metric</span>Customers with big damage bills (&gt;€2,000) who don't renew the following cycle</div>
     </div>
     <div class="tracker-grid">
       <div class="tracker-cell">
         <div class="tracker-cell-label">Baseline</div>
         <div class="tracker-cell-value">57.8<span class="unit">%</span></div>
-        <div class="tracker-cell-source">Q18 pairs · n=374</div>
+        <div class="tracker-cell-source">2025 · 374 customers with big bills</div>
       </div>
       <div class="tracker-cell">
         <div class="tracker-cell-label">Current policy</div>
@@ -1431,14 +1860,14 @@
 
   <div class="tracker-row">
     <div class="tracker-head">
-      <div class="tracker-title"><span class="idx">3</span>Damage-transparency journey<span class="info" data-tip="Decision: at 2 months, full launch approved if the 20% rollout group complains less and rates the invoice higher than customers without the journey."></span></div>
+      <div class="tracker-title"><span class="idx">3</span>Clear Bill<span class="info" data-tip="Decision: at 2 months, full launch approved if the 20% rollout group complains less and rates the invoice higher than customers without the journey."></span></div>
       <div class="tracker-metric"><span class="lbl">Metric</span>Unhappy (CSAT ≤ 3) customers who got any damage bill</div>
     </div>
     <div class="tracker-grid">
       <div class="tracker-cell">
         <div class="tracker-cell-label">Baseline</div>
         <div class="tracker-cell-value">76<span class="unit">%</span></div>
-        <div class="tracker-cell-source">2025 · n=2,266</div>
+        <div class="tracker-cell-source">2025 · surveyed n=2,266</div>
       </div>
       <div class="tracker-cell">
         <div class="tracker-cell-label">Current policy</div>
@@ -1464,7 +1893,7 @@
   </div>
 
   <div class="footer-strip">
-    <span>FINN Case Study · static mockup</span>
+    <span>Damage &amp; FI Ops Dashboard · static mockup</span>
     <span>🟢 on track · 🟡 monitor · 🔴 off target · ⚪ not launched</span>
   </div>
 
@@ -1488,7 +1917,7 @@
       <div class="hero-target"><span class="target-tag">target</span>51.6% (Rec 2 halves the +12pp premium)</div>
     </div>
     <div class="hero">
-      <div class="hero-question">How much do we recover in damage billing?<span class="info" data-tip="Total damage amount invoiced to customers in 2025 (sum of total_damage_amount across all 8,776 billed subs). Revenue FINN recovers from customers to offset repair costs."></span></div>
+      <div class="hero-question">How much do we recover in damage billing?<span class="info" data-tip="Total damage amount invoiced to customers in 2025 (sum of total_damage_amount across all 8,776 billed subs). Revenue recovered from customers to offset repair costs."></span></div>
       <div class="hero-value">€9.0<span class="unit">M</span></div>
       <div class="hero-answer">recovered from ~8,800 customers via damage billing in 2025.</div>
       <div class="hero-source">2025 · billed subs n=8,776</div>
@@ -1579,7 +2008,7 @@
         <!-- Rec 1: 43% → 18.5% on 0-100 scale. -->
         <div class="gap-item">
           <div class="gap-item-header">
-            <span class="gap-item-name"><span class="rec-num">1</span>Billing-decision rules</span>
+            <span class="gap-item-name"><span class="rec-num">1</span>Smart Charge</span>
             <span class="gap-item-metric">Unhappy customers with small damage bills (≤€150)</span>
           </div>
           <div class="gap-item-source">2025 · n=211 (baseline) · 2025 damaged-but-not-billed n=867 (target)</div>
@@ -1597,7 +2026,7 @@
         <!-- Rec 2: 57.8% → 51.6%. Target-zone 45.4% (no-damage baseline) to 51.6%. -->
         <div class="gap-item">
           <div class="gap-item-header">
-            <span class="gap-item-name"><span class="rec-num">2</span>White-glove call &gt; €2,000</span>
+            <span class="gap-item-name"><span class="rec-num">2</span>Soft Landing</span>
             <span class="gap-item-metric">Customers with big damage bills who don't renew</span>
           </div>
           <div class="gap-item-source">Q18 pairs n=374 (baseline) · target = halved gap vs 45.4% no-damage baseline</div>
@@ -1615,7 +2044,7 @@
         <!-- Rec 3: 76% → 40-50%. Target-zone 40-50%. -->
         <div class="gap-item">
           <div class="gap-item-header">
-            <span class="gap-item-name"><span class="rec-num">3</span>Damage-transparency journey</span>
+            <span class="gap-item-name"><span class="rec-num">3</span>Clear Bill</span>
             <span class="gap-item-metric">Unhappy customers who got any damage bill</span>
           </div>
           <div class="gap-item-source">2025 · n=2,266 (baseline) · target = pilot-measured, not from data</div>
@@ -1655,7 +2084,7 @@
       <tbody>
         <tr>
           <td class="rec-idx">1</td>
-          <td><span class="rec-name">Billing-decision rules</span></td>
+          <td><span class="rec-name">Smart Charge</span></td>
           <td class="rec-metric">Unhappy customers with small bills (≤€150)</td>
           <td class="baseline-target">43%<span class="arrow">→</span><span class="tgt">18.5%</span></td>
           <td class="impact">~447 Detractors avoided</td>
@@ -1665,7 +2094,7 @@
         </tr>
         <tr>
           <td class="rec-idx">2</td>
-          <td><span class="rec-name">White-glove call &gt; €2,000</span></td>
+          <td><span class="rec-name">Soft Landing</span></td>
           <td class="rec-metric">Big-bill customers not renewing</td>
           <td class="baseline-target">57.8%<span class="arrow">→</span><span class="tgt">51.6%</span></td>
           <td class="impact">18–31 renewals preserved</td>
@@ -1675,7 +2104,7 @@
         </tr>
         <tr>
           <td class="rec-idx">3</td>
-          <td><span class="rec-name">Damage-transparency journey</span></td>
+          <td><span class="rec-name">Clear Bill</span></td>
           <td class="rec-metric">Unhappy customers among billed</td>
           <td class="baseline-target">76%<span class="arrow">→</span><span class="tgt">40–50%</span></td>
           <td class="impact">Pilot-measured</td>
@@ -1696,8 +2125,119 @@
   </div>
 
   <div class="footer-strip">
-    <span>FINN Case Study · static mockup</span>
+    <span>Damage &amp; FI Ops Dashboard · static mockup</span>
     <span>Immediate outcomes weekly · retention outcomes quarterly once cohorts mature</span>
+  </div>
+
+</div>
+
+<!-- ============ PANE 2: DEFINITIONS (plain-language glossary) ============ -->
+<div class="pane" id="pane-definitions" style="display:none">
+
+  <div class="header-row">
+    <h1 class="page-title">Definitions</h1>
+    <div class="header-meta">Plain-language reference for every term on the dashboard<br><span style="font-size:10px;color:var(--muted-2);">Static content — no data refresh needed</span></div>
+  </div>
+
+  <div class="glossary">
+    <div class="glossary-head">Core metrics</div>
+    <div class="glossary-grid">
+      <div class="glossary-item">
+        <div class="glossary-term">Non-renewal (churn)</div>
+        <div class="glossary-def">A customer who brought the car back and didn't sign up for another one. That's what "churn" means for us — a customer we lost after this subscription ended.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Return-time vs FI-time</div>
+        <div class="glossary-def">Two clocks for the same customer. Return-time = the day the car came back to us. FI-time = the day we sent the final bill, about a month later. Both matter, they just tell you about different weeks of work.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Final Invoice (FI)</div>
+        <div class="glossary-def">The last bill we send a customer, about a month after they return the car. It covers any damage they're being charged for, plus fees like mileage overage or the pickup fee.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Damage-billed share</div>
+        <div class="glossary-def">Out of the cars returned, how many actually got charged for damage. Not every damaged car gets a bill — some damage is waived, insured, or too small to charge for.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Median damage bill</div>
+        <div class="glossary-def">The "typical" damage bill — half the bills are above it, half are below. We use this instead of the average so one big €10k accident bill doesn't distort what a normal week looks like.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Customers renewing / day</div>
+        <div class="glossary-def">On an average day this week, how many returning customers signed up for another car. Non-renewal tells you the percentage; this tells you the actual head count.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glossary">
+    <div class="glossary-head">Customer satisfaction</div>
+    <div class="glossary-grid">
+      <div class="glossary-item">
+        <div class="glossary-term">CSAT</div>
+        <div class="glossary-def">Customer Satisfaction score, 1 (worst) to 5 (best). Surveyed after each FI is sent. ~22% of customers respond. The score reflects reaction to the final invoice itself.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Detractor / Promoter</div>
+        <div class="glossary-def">Detractor = an unhappy customer (score 1, 2 or 3). Promoter = a happy one (score 4 or 5). We treat a 3 as unhappy because when we looked at what customers actually wrote, a 3 almost always came with a complaint — it's not really "neutral."</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">CSAT response rate</div>
+        <div class="glossary-def">How many of the surveyed customers actually replied — about 1 in 5. Churners and renewers reply at roughly the same rate, so the score is a fair read even though most people don't fill it in.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Complaint</div>
+        <div class="glossary-def">A customer formally reached out to support with a concern. Tracked separately from the CSAT survey. Heads-up: the complaint feed has been patchy since August 2025 — treat the current numbers as a floor, not the full picture, until the data team fixes it.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glossary">
+    <div class="glossary-head">Damage terminology (German)</div>
+    <div class="glossary-grid">
+      <div class="glossary-item">
+        <div class="glossary-term">Damage type vs damage category</div>
+        <div class="glossary-def">Type = what happened (Kratzer = scratch, Delle = dent). Category = where it is on the car (Stoßfänger = bumper, Tür = door). Every damage line has both — a "scratch on the bumper" is one type + one category.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Coverage-review types</div>
+        <div class="glossary-def">Damage that insurance usually picks up — stone chips (Steinschlag), broken glass (Bruch), hail (Hagelschaden). We show these in grey because the customer often doesn't pay out of pocket, so they behave differently from a normal scratch or dent.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Appraised vs invoiced</div>
+        <div class="glossary-def">Appraised = what we spotted during the return inspection. Invoiced = what we actually charged the customer for. The gap is our own choice — how much we waive, cover with insurance, or write off as too-small-to-bill.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Kratzer / Delle / Schadhaft</div>
+        <div class="glossary-def">Most common damage types. Kratzer = scratch (biggest bucket, ~46% of billed €). Delle/Beule = dent. Schadhaft = defective/damaged (catch-all).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glossary">
+    <div class="glossary-head">How to read the dashboard</div>
+    <div class="glossary-grid">
+      <div class="glossary-item">
+        <div class="glossary-term">12-week average (red dashed line)</div>
+        <div class="glossary-def">The average of the last 12 weeks. It's your "is this week normal?" reference. If a bar is close to the line, this week is business as usual. If a bar is way off the line, that's what to look at.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Green / red delta vs last week</div>
+        <div class="glossary-def">The little coloured pill tells you if the number moved in a good or bad direction compared to the week before. Green = better, red = worse. "pp" (percentage points) just means a plain difference — a move from 50% to 52% is "+2pp", not "+2%".</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Mini bar chart under each tile</div>
+        <div class="glossary-def">Shows the last 12 weeks at a glance. Tallest bar = the highest week in that stretch, shortest = the lowest. Only compare heights inside one tile — different tiles use different scales, so a tall bar in one place doesn't mean the same as a tall bar in another.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Traffic light (Initiatives tab)</div>
+        <div class="glossary-def">Green = pilot is on track. Amber = drifting off target, worth a look this week. Red = clearly missing target, time to pause and re-plan. Updated weekly in the Ops stand-up.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-strip">
+    <span>Damage &amp; FI Ops Dashboard · static mockup</span>
+    <span>Definitions are static reference content — no data pipeline needed to maintain.</span>
   </div>
 
 </div>
@@ -1705,11 +2245,13 @@
 </main>
 
 <script>
-  function showPane(idx) {
-    document.querySelectorAll('.nav-item').forEach((n,i)=>{
-      if (!n.disabled) n.classList.toggle('active', i===idx);
+  function showPane(id) {
+    // id may be a legacy numeric index (0,1) or a pane id string ('definitions'). Normalize.
+    const paneId = typeof id === 'number' ? ['pane-0','pane-1','pane-definitions'][id] : id;
+    document.querySelectorAll('.pane').forEach(p => p.style.display = (p.id === paneId) ? 'block' : 'none');
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (!n.disabled) n.classList.toggle('active', n.dataset.pane === paneId);
     });
-    document.querySelectorAll('.pane').forEach((p,i)=>p.style.display = (i===idx) ? 'block':'none');
   }
   function toggleNav() {
     const nav = document.getElementById('nav');
@@ -1724,6 +2266,13 @@
       row.classList.toggle('expanded');
     }
   }
+  function switchView(btn, view) {
+    const panel = btn.closest('.panel');
+    panel.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('active', b === btn));
+    panel.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.dataset.view === view));
+    panel.querySelectorAll('[data-view-label]').forEach(l => l.style.display = (l.dataset.viewLabel === view) ? '' : 'none');
+  }
 </script>
 </body>
 </html>
+
