@@ -21,7 +21,7 @@ Three tabs:
 
 ## Who it's for
 
-Ops leadership and the ops team, not analysts. Every metric is named the
+Ops leadership and the ops team. Every metric is named the
 way an ops person would say it in a stand-up.
 
 ## How it's built
